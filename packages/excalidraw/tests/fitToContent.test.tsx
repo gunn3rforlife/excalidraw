@@ -306,4 +306,37 @@ describe("fitToContent animated", () => {
     expect(h.state.scrollX).toBe(settledScrollX);
     expect(h.state.scrollY).toBe(settledScrollY);
   });
+
+  it("should cancel pending scroll animation when unmounted", async () => {
+    const { unmount } = await render(<Excalidraw />);
+
+    h.state.width = 10;
+    h.state.height = 10;
+
+    const rectElement = API.createElement({
+      width: 100,
+      height: 100,
+      x: -100,
+      y: -100,
+    });
+
+    act(() => {
+      h.app.scrollToContent(rectElement, {
+        animate: true,
+        duration: LONG_ANIMATION_DURATION,
+      });
+    });
+
+    expect(AnimationController.running(SCROLL_TO_CONTENT_ANIMATION_KEY)).toBe(
+      true,
+    );
+
+    act(() => {
+      unmount();
+    });
+
+    expect(AnimationController.running(SCROLL_TO_CONTENT_ANIMATION_KEY)).toBe(
+      false,
+    );
+  });
 });

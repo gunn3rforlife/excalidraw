@@ -3188,6 +3188,8 @@ class App extends React.Component<AppProps, AppState> {
   }
 
   public componentWillUnmount() {
+    AnimationController.cancel(SCROLL_TO_CONTENT_ANIMATION_KEY);
+
     // we're recreating the api object reference so that the
     // <ExcalidrawAPIContext.Provider/> picks up on it
     this.api = { ...this.api, isDestroyed: true };
