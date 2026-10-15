@@ -1,4 +1,4 @@
-import { ORIG_ID } from "@excalidraw/common";
+import { DEFAULT_GRID_SIZE, ORIG_ID } from "@excalidraw/common";
 
 import { Excalidraw } from "../index";
 import { API } from "../tests/helpers/api";
@@ -9,13 +9,54 @@ import {
   render,
 } from "../tests/test-utils";
 
-import { actionDuplicateSelection } from "./actionDuplicateSelection";
+import {
+  actionDuplicateSelection,
+  actionDuplicateSelectionToRight,
+} from "./actionDuplicateSelection";
 
 const { h } = window;
 
 describe("actionDuplicateSelection", () => {
   beforeEach(async () => {
     await render(<Excalidraw />);
+  });
+
+  describe("actionDuplicateSelectionToRight", () => {
+    it("duplicates a rectangle to the right", () => {
+      const rectangle = API.createElement({
+        type: "rectangle",
+        x: 100,
+        y: 100,
+      });
+
+      API.setElements([rectangle]);
+      API.setSelectedElements([rectangle]);
+
+      act(() => {
+        h.app.actionManager.executeAction(actionDuplicateSelectionToRight);
+      });
+
+      const clone = getCloneByOrigId(rectangle.id);
+
+      expect(h.elements).toHaveLength(2);
+      expect(clone).toBeDefined();
+      expect(clone).toMatchObject({
+        x: rectangle.x + DEFAULT_GRID_SIZE,
+        y: rectangle.y,
+      });
+      expect(h.state.selectedElementIds[rectangle.id]).not.toBe(true);
+      expect(h.state.selectedElementIds[clone!.id]).toBe(true);
+
+      assertElements(h.elements, [
+        { id: rectangle.id, x: 100, y: 100 },
+        {
+          [ORIG_ID]: rectangle.id,
+          x: 100 + DEFAULT_GRID_SIZE,
+          y: 100,
+          selected: true,
+        },
+      ]);
+    });
   });
 
   describe("duplicating frames", () => {
